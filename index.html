@@ -120,6 +120,14 @@
           North Lake Processing Center &middot; Baldwin
         </p>
         <div class="shock-number" id="detainee-number"></div>
+        <p
+          id="latest-movement"
+          class="mt-2 text-2xl md:text-3xl font-semibold tabular-nums text-gray-300"
+          hidden
+        >
+          <span id="latest-movement-counts"></span>
+          <span class="sr-only">since the previous site editor report.</span>
+        </p>
         <p id="latest-count-label" class="text-lg md:text-xl mt-4">
           Latest Reported Weekly Average Census
         </p>
@@ -263,8 +271,8 @@
             class="min-w-[640px] w-full divide-y divide-gray-200 tabular-nums"
           >
             <caption class="sr-only">
-              Reported counts, measurement types, sources, and change from the
-              previous report for
+              Reported counts, change from the previous report, book-ins and
+              book-outs, measurement types, and sources for
               <span id="table-caption-facility-name"
                 >Baldwin Detention Center</span
               >.
@@ -291,6 +299,18 @@
                 </th>
                 <th
                   scope="col"
+                  class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap"
+                >
+                  Book-ins
+                </th>
+                <th
+                  scope="col"
+                  class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap"
+                >
+                  Book-Outs
+                </th>
+                <th
+                  scope="col"
                   class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                 >
                   Measurement / Source
@@ -314,8 +334,9 @@
             >Deportation Data Project</a
           >, and analyzed by the Michigan Detention Awareness Project. Dated
           snapshots list their sources in the table. Changes compare consecutive
-          reports regardless of source or measurement type; reporting intervals
-          may vary.
+          reports regardless of source or measurement type. Book-ins and
+          book-outs cover the time since the previous site editor report.
+          Reporting intervals may vary.
         </p>
       </section>
 
@@ -498,6 +519,22 @@
 
         function observationDate(observation) {
           return `${observation.measurement === "snapshot" ? "As of" : "Week of"} ${formatDate(observation.date)}`;
+        }
+
+        function formatBookingCount(count) {
+          return Number.isInteger(count) && count >= 0
+            ? count.toLocaleString("en-US")
+            : "";
+        }
+
+        function formatMovement(observation) {
+          return [
+            [formatBookingCount(observation.additions), "booked in"],
+            [formatBookingCount(observation.removals), "booked out"],
+          ]
+            .filter(([count]) => count)
+            .map(([count, label]) => `${count} ${label}`)
+            .join(", ");
         }
 
         function renderSource(observation) {
@@ -768,20 +805,25 @@
                   : "text-gray-500";
           }
 
-          const row = document.createElement("tr");
-          const values = [
-            observationDate(entry),
-            entry.count.toLocaleString("en-US"),
-            changeText,
-            entry.measurement === "snapshot"
-              ? "Dated snapshot"
-              : "Weekly average",
+          const bookIns = formatBookingCount(entry.additions);
+          const bookOuts = formatBookingCount(entry.removals);
+          const columns = [
+            [observationDate(entry)],
+            [entry.count.toLocaleString("en-US")],
+            [changeText, changeClass],
+            [bookIns || "—", bookIns ? "text-red-600" : "text-gray-500"],
+            [bookOuts || "—", bookOuts ? "text-green-700" : "text-gray-500"],
+            [
+              entry.measurement === "snapshot" ? "Dated snapshot" : "Weekly average",
+            ],
           ];
-          values.forEach(function (value, index) {
+          const row = document.createElement("tr");
+          columns.forEach(function ([value, color = ""], index) {
             const cell = document.createElement("td");
-            cell.className = `px-6 py-4 ${index === 3 ? "" : "whitespace-nowrap"} ${index === 2 ? changeClass : ""}`;
+            const isMeasurement = index === columns.length - 1;
+            cell.className = `px-6 py-4 ${isMeasurement ? "" : "whitespace-nowrap"} ${color}`;
             cell.textContent = value;
-            if (index === 3 && entry.source) {
+            if (isMeasurement && entry.source) {
               const source = document.createElement("span");
               source.className = "block text-xs text-gray-500 mt-1";
               let url;
@@ -857,6 +899,13 @@
               ? "Latest Reported Residents"
               : "Latest Reported Weekly Average Census";
           renderSource(latest);
+          const movement = formatMovement(latest);
+          const movementSummary = movement
+            ? `${movement} since the previous site editor report.`
+            : "";
+          document.getElementById("latest-movement-counts").textContent =
+            movement;
+          document.getElementById("latest-movement").hidden = !movement;
           document.getElementById("latest-week").textContent =
             observationDate(latest);
           document.getElementById("table-facility-name").textContent =
@@ -871,7 +920,7 @@
 
           if (announce) {
             document.getElementById("facility-update-status").textContent =
-              `Showing ${selectedName}. ${latest.measurement === "snapshot" ? "Latest reported residents" : "Latest weekly average census"} ${latest.count}, ${observationDate(latest)}. Census history and six month trend updated.`;
+              `Showing ${selectedName}. ${latest.measurement === "snapshot" ? "Latest reported residents" : "Latest weekly average census"} ${latest.count}, ${observationDate(latest)}. ${movementSummary ? `${movementSummary} ` : ""}Census history and six month trend updated.`;
           }
         }
 

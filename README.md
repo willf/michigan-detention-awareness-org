@@ -62,6 +62,8 @@ Append a record for each new report, preserving previous observations:
   "facilityCode": "NRLKCMI",
   "date": "2026-10-06",
   "count": 1342,
+  "removals": null,
+  "additions": null,
   "measurement": "snapshot",
   "source": "Site editor report",
   "sourceUrl": null
@@ -72,6 +74,11 @@ Use the facility code from `assets/facility-weekly-data.js`, an ISO date
 (`YYYY-MM-DD`), a nonnegative integer count, and a source name. Replace
 "Site editor report" with the publication or organization when available;
 `sourceUrl` can be an HTTP/HTTPS link or `null`.
+
+Use nonnegative integers for `additions` and `removals` to record how many people
+were booked in and booked out, respectively, since the previous site editor report.
+Use `null` for each count that was unavailable. Available counts appear in the
+Census History table and below the headline for the latest report.
 
 The headline and facility selector use each facility's most recent observation.
 Supplemental observations take precedence on the same date and are labeled

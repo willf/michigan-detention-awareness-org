@@ -3,6 +3,8 @@
     "facilityCode": "NRLKCMI",
     "date": "2026-12-08",
     "count": 1407,
+    "removals": 155,
+    "additions": 121,
     "measurement": "snapshot",
     "source": "Site editor report",
     "sourceUrl": null
@@ -11,6 +13,8 @@
     "facilityCode": "NRLKCMI",
     "date": "2026-11-30",
     "count": 1449,
+    "removals": 127,
+    "additions": 140,
     "measurement": "snapshot",
     "source": "Site editor report",
     "sourceUrl": null
@@ -19,6 +23,8 @@
     "facilityCode": "NRLKCMI",
     "date": "2026-11-24",
     "count": 1433,
+    "removals": 171,
+    "additions": 155,
     "measurement": "snapshot",
     "source": "Site editor report",
     "sourceUrl": null
@@ -27,46 +33,28 @@
     "facilityCode": "NRLKCMI",
     "date": "2026-11-17",
     "count": 1443,
+    "removals": 182,
+    "additions": 162,
     "measurement": "snapshot",
     "source": "Site editor report",
     "sourceUrl": null
   },
   {
     "facilityCode": "NRLKCMI",
-    "date": "2026-11-08",
+    "date": "2026-11-09",
     "count": 1446,
+    "removals": 195,
+    "additions": 151,
     "measurement": "snapshot",
     "source": "Site editor report",
     "sourceUrl": null
   },
   {
     "facilityCode": "NRLKCMI",
-    "date": "2026-11-03",
+    "date": "2026-11-02",
     "count": 1487,
-    "measurement": "snapshot",
-    "source": "Site editor report",
-    "sourceUrl": null
-  },
-  {
-    "facilityCode": "NRLKCMI",
-    "date": "2026-10-06",
-    "count": 1342,
-    "measurement": "snapshot",
-    "source": "Site editor report",
-    "sourceUrl": null
-  },
-  {
-    "facilityCode": "NRLKCMI",
-    "date": "2026-10-13",
-    "count": 1360,
-    "measurement": "snapshot",
-    "source": "Site editor report",
-    "sourceUrl": null
-  },
-  {
-    "facilityCode": "NRLKCMI",
-    "date": "2026-10-19",
-    "count": 1378,
+    "removals": 151,
+    "additions": 287,
     "measurement": "snapshot",
     "source": "Site editor report",
     "sourceUrl": null
@@ -75,6 +63,48 @@
     "facilityCode": "NRLKCMI",
     "date": "2026-10-25",
     "count": 1349,
+    "removals": 177,
+    "additions": 148,
+    "measurement": "snapshot",
+    "source": "Site editor report",
+    "sourceUrl": null
+  },
+  {
+    "facilityCode": "NRLKCMI",
+    "date": "2026-10-19",
+    "count": 1378,
+    "removals": 115,
+    "additions": 128,
+    "measurement": "snapshot",
+    "source": "Site editor report",
+    "sourceUrl": null
+  },
+  {
+    "facilityCode": "NRLKCMI",
+    "date": "2026-10-13",
+    "count": 1360,
+    "removals": 140,
+    "additions": 157,
+    "measurement": "snapshot",
+    "source": "Site editor report",
+    "sourceUrl": null
+  },
+  {
+    "facilityCode": "NRLKCMI",
+    "date": "2026-10-06",
+    "count": 1342,
+    "removals": 153,
+    "additions": 129,
+    "measurement": "snapshot",
+    "source": "Site editor report",
+    "sourceUrl": null
+  },
+  {
+    "facilityCode": "NRLKCMI",
+    "date": "2026-09-29",
+    "count": 1364,
+    "removals": null,
+    "additions": null,
     "measurement": "snapshot",
     "source": "Site editor report",
     "sourceUrl": null
