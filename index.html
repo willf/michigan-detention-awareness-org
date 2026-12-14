@@ -68,6 +68,32 @@
         color: #e53e3e; /* Red color for impact */
         text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.5);
       }
+      .trend-plot {
+        display: grid;
+        grid-template-columns: max-content minmax(0, 1fr);
+        gap: 0.4rem;
+      }
+      .trend-axis {
+        display: grid;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        font-size: 0.6875rem;
+        line-height: 1;
+        color: #d1d5db;
+      }
+      .trend-axis span {
+        grid-area: 1 / 1;
+        align-self: start;
+        position: relative;
+        transform: translateY(-50%);
+      }
+      .trend-guides {
+        fill: none;
+        stroke: #9ca3af;
+        stroke-opacity: 0.5;
+        stroke-dasharray: 3 3;
+        vector-effect: non-scaling-stroke;
+      }
       /* Responsive font size for smaller screens */
       @media (max-width: 768px) {
         .shock-number {
@@ -202,36 +228,40 @@
                     class="text-sm font-medium tabular-nums text-white/70"
                   ></p>
                 </div>
-                <svg
-                  id="facility-sparkline"
-                  viewBox="0 0 300 72"
-                  preserveAspectRatio="none"
-                  class="block w-full h-20 text-red-400"
-                  role="img"
-                  aria-labelledby="sparkline-title sparkline-description"
-                >
-                  <desc id="sparkline-description"></desc>
-                  <path
-                    id="sparkline-area"
-                    fill="currentColor"
-                    opacity="0.12"
-                  ></path>
-                  <path
-                    id="sparkline-line"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="3"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    vector-effect="non-scaling-stroke"
-                  ></path>
-                  <g id="sparkline-snapshots"></g>
-                  <circle
-                    id="sparkline-endpoint"
-                    r="4"
-                    fill="currentColor"
-                  ></circle>
-                </svg>
+                <div class="trend-plot">
+                  <div class="trend-axis" aria-hidden="true"></div>
+                  <svg
+                    id="facility-sparkline"
+                    viewBox="0 0 300 72"
+                    preserveAspectRatio="none"
+                    class="block w-full h-20 text-red-400"
+                    role="img"
+                    aria-labelledby="sparkline-title sparkline-description"
+                  >
+                    <desc id="sparkline-description"></desc>
+                    <path class="trend-guides" aria-hidden="true"></path>
+                    <path
+                      id="sparkline-area"
+                      fill="currentColor"
+                      opacity="0.12"
+                    ></path>
+                    <path
+                      id="sparkline-line"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="3"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      vector-effect="non-scaling-stroke"
+                    ></path>
+                    <g id="sparkline-snapshots"></g>
+                    <circle
+                      id="sparkline-endpoint"
+                      r="4"
+                      fill="currentColor"
+                    ></circle>
+                  </svg>
+                </div>
                 <div
                   class="flex justify-between gap-4 mt-2 text-xs text-white/60 tabular-nums"
                 >
@@ -239,6 +269,44 @@
                   <span id="sparkline-end" class="text-right"></span>
                 </div>
                 <p id="sparkline-note" class="mt-2 text-xs text-white/60"></p>
+              </div>
+              <div
+                id="booking-trends"
+                class="mt-4 pt-4 border-t border-gray-700 text-left"
+                hidden
+              >
+                <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-white/70" aria-hidden="true">
+                  <span id="additions-key">
+                    <span class="mr-1 inline-block w-2 h-2 align-middle bg-red-400"></span>
+                    Book-ins
+                  </span>
+                  <span id="removals-key">
+                    <span class="mr-1 inline-block w-2 h-2 align-middle bg-green-400"></span>
+                    Book-outs
+                  </span>
+                </div>
+                <div class="trend-plot mt-2">
+                  <div class="trend-axis" aria-hidden="true"></div>
+                  <svg
+                    id="booking-sparkline"
+                    viewBox="0 0 300 72"
+                    preserveAspectRatio="none"
+                    class="block w-full h-20"
+                    role="img"
+                    aria-labelledby="booking-title booking-description"
+                  >
+                    <title id="booking-title">Six-month book-in and book-out bar chart</title>
+                    <desc id="booking-description"></desc>
+                    <path class="trend-guides" aria-hidden="true"></path>
+                    <g id="additions-trend" class="text-red-400" fill="currentColor"></g>
+                    <g id="removals-trend" class="text-green-400" fill="currentColor"></g>
+                  </svg>
+                </div>
+                <div id="booking-dates" class="flex justify-between gap-2 mt-1 text-xs text-white/60">
+                  <span></span>
+                  <span></span>
+                </div>
+                <p class="mt-2 text-xs text-white/60">Counts since the previous site editor report.</p>
               </div>
             </figure>
             <div
@@ -521,10 +589,12 @@
           return `${observation.measurement === "snapshot" ? "As of" : "Week of"} ${formatDate(observation.date)}`;
         }
 
+        function isBookingCount(count) {
+          return Number.isInteger(count) && count >= 0;
+        }
+
         function formatBookingCount(count) {
-          return Number.isInteger(count) && count >= 0
-            ? count.toLocaleString("en-US")
-            : "";
+          return isBookingCount(count) ? count.toLocaleString("en-US") : "";
         }
 
         function formatMovement(observation) {
@@ -615,17 +685,40 @@
           );
         }
 
-        function renderSparkline() {
+        function renderTrendAxis(svg, minimum, maximum, padding) {
+          const { width, height } = svg.viewBox.baseVal;
+          const span = Math.max(1, maximum - minimum);
+          const step = Math.max(1, 5 * 10 ** (Math.floor(Math.log10(span)) - 1));
+          const lower = Math.floor(minimum / step) * step;
+          const upper = Math.max(lower + step, Math.ceil(maximum / step) * step);
+          const bottom = height - padding;
+          const y = (value) => bottom - ((value - lower) / (upper - lower)) * (bottom - padding);
+          const midpoint = (lower + upper) / 2;
+          const ticks = Number.isInteger(midpoint) ? [upper, midpoint, lower] : [upper, lower];
+          const axis = svg.parentElement.querySelector(".trend-axis");
+          const labels = ticks.map(function (value) {
+            const label = document.createElement("span");
+            label.textContent = value.toLocaleString("en-US");
+            label.style.top = `${(y(value) / height) * 100}%`;
+            return label;
+          });
+          axis.replaceChildren(...labels);
+          const guides = ticks.map((value) => `M${padding},${y(value)}H${width - padding}`);
+          svg.querySelector(".trend-guides").setAttribute("d", guides.join(" "));
+          return { lower, upper, y };
+        }
+
+        function renderSparkline(observations) {
           const width = 300;
           const height = 72;
           const padding = 5;
-          const observations = trendObservations(activeFacility);
           const startTime = Date.parse(`${observations[0].date}T00:00:00Z`);
           const endTime = Date.parse(`${observations.at(-1).date}T00:00:00Z`);
           const counts = observations.map((observation) => observation.count);
           const minimum = Math.min(...counts);
           const maximum = Math.max(...counts);
-          const range = maximum - minimum;
+          const svg = document.getElementById("facility-sparkline");
+          const scale = renderTrendAxis(svg, minimum, maximum, padding);
           const points = observations.map(function (observation) {
             return {
               x:
@@ -633,12 +726,7 @@
                 ((Date.parse(`${observation.date}T00:00:00Z`) - startTime) /
                   Math.max(endTime - startTime, 1)) *
                   (width - padding * 2),
-              y:
-                range === 0
-                  ? height / 2
-                  : padding +
-                    ((maximum - observation.count) / range) *
-                      (height - padding * 2),
+              y: scale.y(observation.count),
             };
           });
           const line = points
@@ -696,7 +784,77 @@
           document.getElementById("sparkline-end").textContent =
             `${formatShortDate(last.date)} · ${last.count}`;
           document.getElementById("sparkline-description").textContent =
-            `${displayName(activeFacility)} resident counts within 26 weeks of the latest report, from ${first.count} on ${formatDate(first.date)} to ${last.count} on ${formatDate(last.date)}. The range was ${minimum} to ${maximum}. ${document.getElementById("sparkline-note").textContent}`;
+            `${displayName(activeFacility)} resident counts within 26 weeks of the latest report, from ${first.count} on ${formatDate(first.date)} to ${last.count} on ${formatDate(last.date)}. Reported counts ranged from ${minimum} to ${maximum}. The vertical axis runs from ${scale.lower} to ${scale.upper} residents. ${document.getElementById("sparkline-note").textContent}`;
+        }
+
+        function renderBookingTrend(observations) {
+          const trends = document.getElementById("booking-trends");
+          const snapshots = observations.filter((entry) => entry.measurement === "snapshot");
+          const bookingReports = snapshots.filter(
+            (entry) => isBookingCount(entry.additions) || isBookingCount(entry.removals),
+          );
+          trends.hidden = bookingReports.length === 0;
+          if (trends.hidden) return;
+
+          const first = bookingReports[0].date;
+          const last = bookingReports.at(-1).date;
+          const dates = document.getElementById("booking-dates");
+          dates.firstElementChild.textContent = formatShortDate(first);
+          dates.firstElementChild.classList.toggle("mx-auto", first === last);
+          dates.lastElementChild.textContent = first === last ? "" : formatShortDate(last);
+          const startTime = Date.parse(`${first}T00:00:00Z`);
+          const duration = Date.parse(`${last}T00:00:00Z`) - startTime;
+          const positions = bookingReports.map(function (entry) {
+            const elapsed = Date.parse(`${entry.date}T00:00:00Z`) - startTime;
+            return duration === 0 ? 150 : 15 + (elapsed / duration) * 270;
+          });
+          const groupWidth = positions.reduce(
+            (width, x, index) => index === 0 ? width : Math.min(width, (x - positions[index - 1]) * 0.9),
+            24,
+          );
+          const maximum = Math.max(
+            1,
+            ...bookingReports.flatMap((entry) => [entry.additions, entry.removals].filter(isBookingCount)),
+          );
+          const svg = document.getElementById("booking-sparkline");
+          const scale = renderTrendAxis(svg, 0, maximum, 5);
+          const baseline = scale.y(0);
+          const descriptions = [];
+          const hasBothSeries = ["additions", "removals"].every(
+            (field) => bookingReports.some((entry) => isBookingCount(entry[field])),
+          );
+
+          for (const [field, label] of [["additions", "book-ins"], ["removals", "book-outs"]]) {
+            const series = document.getElementById(`${field}-trend`);
+            const available = bookingReports.filter((entry) => isBookingCount(entry[field]));
+            const key = document.getElementById(`${field}-key`);
+            key.hidden = available.length === 0;
+            series.replaceChildren();
+            if (key.hidden) continue;
+
+            const width = groupWidth * (hasBothSeries ? 0.42 : 0.84);
+            const offset = hasBothSeries ? groupWidth / 4 * (field === "additions" ? -1 : 1) : 0;
+            for (const [index, entry] of bookingReports.entries()) {
+              const count = entry[field];
+              if (!isBookingCount(count)) continue;
+              const y = scale.y(count);
+              const bar = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+              bar.setAttribute("x", positions[index] + offset - width / 2);
+              bar.setAttribute("y", y);
+              bar.setAttribute("width", width);
+              bar.setAttribute("height", count === 0 ? 1 : baseline - y);
+              const title = document.createElementNS("http://www.w3.org/2000/svg", "title");
+              title.textContent = `${formatDate(entry.date)}: ${formatBookingCount(count)} ${label}`;
+              bar.append(title);
+              series.append(bar);
+            }
+            const latest = available.at(-1);
+            descriptions.push(
+              `${available.length} reports with ${label}. Latest: ${formatBookingCount(latest[field])} ${label} on ${formatDate(latest.date)}.`,
+            );
+          }
+          document.getElementById("booking-description").textContent =
+            `${descriptions.join(" ")} The vertical scale runs from 0 to ${scale.upper}. Each count covers the time since the previous site editor report.`;
         }
 
         function renderMapMarkers() {
@@ -915,7 +1073,9 @@
 
           updateFacilityChoices();
           updateMapMarkers();
-          renderSparkline();
+          const observations = trendObservations(activeFacility);
+          renderSparkline(observations);
+          renderBookingTrend(observations);
           renderHistory();
 
           if (announce) {
