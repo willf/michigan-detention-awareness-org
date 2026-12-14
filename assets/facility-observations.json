@@ -1,6 +1,16 @@
 [
   {
     "facilityCode": "NRLKCMI",
+    "date": "2026-12-14",
+    "count": 1408,
+    "removals": 161,
+    "additions": 159,
+    "measurement": "snapshot",
+    "source": "Site editor report",
+    "sourceUrl": null
+  },
+  {
+    "facilityCode": "NRLKCMI",
     "date": "2026-12-08",
     "count": 1407,
     "removals": 155,
