@@ -3,6 +3,16 @@ window.MEMORIAL_DATA = {
   "source": "https://detentionmortality.com/detainee_deaths_data.csv",
   "records": [
     {
+      "id": "ricardo-rojas-morales",
+      "name": "Ricardo Rojas-Morales",
+      "nationality": "Mexico",
+      "age": 37,
+      "dateOfDeath": "2026-12-18",
+      "lastDetentionFacility": "Knox County Detention Facility",
+      "deathLocationCity": "Knoxville",
+      "deathLocationState": "TN"
+    },
+    {
       "id": "fran-gregory-portillo-zapata",
       "name": "Fran Gregory Portillo-Zapata",
       "nationality": "Venezuela",
