@@ -13,6 +13,16 @@ window.MEMORIAL_DATA = {
       "deathLocationState": "TN"
     },
     {
+      "id": "wilmer-omar-rivera-yanez",
+      "name": "Wilmer Omar Rivera-Yanez",
+      "nationality": "Honduras",
+      "age": 45,
+      "dateOfDeath": "2026-12-18",
+      "lastDetentionFacility": "Jackson Parish Correctional Center",
+      "deathLocationCity": "Shreveport",
+      "deathLocationState": "LA"
+    },
+    {
       "id": "fran-gregory-portillo-zapata",
       "name": "Fran Gregory Portillo-Zapata",
       "nationality": "Venezuela",
