@@ -3,6 +3,16 @@ window.MEMORIAL_DATA = {
   "source": "https://detentionmortality.com/detainee_deaths_data.csv",
   "records": [
     {
+      "id": "silvestre-leon-mateo",
+      "name": "Silvestre Leon-Mateo",
+      "nationality": "Guatemala",
+      "age": 42,
+      "dateOfDeath": "2026-12-21",
+      "lastDetentionFacility": "Richwood Correctional Center",
+      "deathLocationCity": "Monroe",
+      "deathLocationState": "LA"
+    },
+    {
       "id": "ricardo-rojas-morales",
       "name": "Ricardo Rojas-Morales",
       "nationality": "Mexico",
